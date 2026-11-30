@@ -3,7 +3,7 @@ import secrets
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 app = FastAPI(title="Shortly")
 _links: dict[str, dict] = {}
@@ -11,6 +11,14 @@ _links: dict[str, dict] = {}
 
 class LinkIn(BaseModel):
     url: str
+
+    @field_validator("url")
+    @classmethod
+    def url_is_required(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("URL obrigatória")
+        return value
 
 
 @app.get("/health")
